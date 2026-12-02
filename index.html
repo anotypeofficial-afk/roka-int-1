@@ -178,6 +178,14 @@ h2.title{font-family:'Playfair Display',serif;font-weight:500;color:var(--wine);
 #close .medal{margin:0 auto 14px;width:70px;height:70px;font-size:38px;color:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px rgba(201,162,74,.18)}
 #close h2{font-family:'Playfair Display',serif;font-weight:500;font-size:27px;color:var(--wine);line-height:1.3;margin:6px 0 14px}
 .fam{font-family:'Great Vibes',cursive;font-size:46px;color:var(--wine);line-height:1.1}
+footer{position:relative;z-index:2;text-align:center;padding:10px 22px calc(34px + env(safe-area-inset-bottom));margin-top:-110px}
+footer a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--wine);font-size:12px;letter-spacing:.08em;padding:10px 18px;border:1.5px solid var(--gold);border-radius:30px;background:rgba(255,249,238,.7)}
+footer a b{font-weight:600}
+footer svg{width:20px;height:20px;flex:none}
+footer .by{display:block;margin-top:10px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--wine);opacity:.75}
+#music{position:fixed;right:14px;top:calc(18px + env(safe-area-inset-top));z-index:70;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(110,31,47,.92);color:var(--gold2);font-size:17px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(110,31,47,.3)}
+#music.on{display:flex}
+#music.playing{animation:spin 6s linear infinite}
 </style>
 </head>
 <body class="locked">
@@ -375,6 +383,17 @@ h2.title{font-family:'Playfair Display',serif;font-weight:500;color:var(--wine);
   </section>
 </main>
 
+<footer>
+  <a href="https://www.instagram.com/anotype.official/" target="_blank" rel="noopener" aria-label="Instagram @anotype.official">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#6e1f2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#6e1f2f"/></svg>
+    <span>Made with ♥ by <b>@anotype.official</b></span>
+  </a>
+  <span class="by">Follow us on Instagram</span>
+</footer>
+
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+<button id="music" type="button" aria-label="Play or pause music">♪</button>
+
 <script>
 (function(){
 var ADDR="VNRR Garden and Convention Hall, Gurumatkal, Yadgiri district";
@@ -404,10 +423,21 @@ function ready(){if(loaded)return;loaded=true;var l=$('#loader');l.style.opacity
 function petals(c){for(var i=0;i<c;i++){var p=document.createElement('div');p.className='petal';p.style.left=Math.random()*100+'vw';p.style.setProperty('--dx',(Math.random()*120-60)+'px');p.style.setProperty('--r',(Math.random()*700)+'deg');p.style.animationDuration=(4+Math.random()*4)+'s';p.style.animationDelay=Math.random()*1.5+'s';p.style.scale=.6+Math.random()*.8;document.body.appendChild(p);setTimeout(function(el){el.remove()},10000,p)}}
 function confetti(){var cols=['#d9366b','#f4a823','#c9a24a','#6e1f2f','#ffb3c6','#4f7a2c'];var r=$('#rodArea').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+160;for(var i=0;i<40;i++){var c=document.createElement('div');c.className='confetti';c.style.left=cx+'px';c.style.top=cy+'px';c.style.background=cols[i%6];c.style.setProperty('--x',(Math.random()*340-170)+'px');c.style.setProperty('--y',(Math.random()*-260-30)+'px');c.style.setProperty('--r',(Math.random()*720)+'deg');document.body.appendChild(c);setTimeout(function(el){el.remove()},1900,c)}petals(14)}
 
+/* music */
+var song=$('#song'),mb=$('#music'),fadeT=null;
+song.volume=0;
+song.addEventListener('canplay',function(){mb.classList.add('on')});
+song.addEventListener('error',function(){mb.classList.remove('on')});
+function fadeIn(){clearInterval(fadeT);fadeT=setInterval(function(){if(song.volume<.55)song.volume=Math.min(.55,song.volume+.03);else clearInterval(fadeT)},150)}
+function playSong(){try{var p=song.play();if(p&&p.then)p.then(function(){mb.classList.add('playing');fadeIn()},function(){mb.classList.remove('playing')})}catch(e){}}
+mb.onclick=function(){if(song.paused){song.volume=.55;playSong()}else{song.pause();mb.classList.remove('playing')}};
+document.addEventListener('visibilitychange',function(){if(document.hidden&&!song.paused){song.pause();mb.classList.remove('playing')}});
+
 /* open book */
 var opened=false;
 $('#book').addEventListener('click',function(){
-  if(opened||!loaded)return;opened=true;
+  if(opened||!loaded)return;opened=true;playSong();
+
   this.classList.add('open');
   setTimeout(function(){$('#bookScene').classList.add('go');petals(26)},1300);
   setTimeout(function(){
